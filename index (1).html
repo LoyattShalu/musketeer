@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Velvet Roast</title>
+<meta name="claude:search" content="A single-page coffee shop web app called Velvet Roast with a welcome screen, a menu with quantity controls and a printable itemized bill. Warm cream, espresso and gold styling.">
+<style>
+:root {
+  color-scheme: light;
+  --cream: #f8efe2;
+  --card: #fffdf9;
+  --espresso: #32201a;
+  --rust: #96432a;
+  --gold: #e0b16a;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; min-height: 100%; background: var(--cream); color: var(--espresso); font-family: "Segoe UI", sans-serif; line-height: 1.6; }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; margin: 0 0 0.5rem; }
+a { color: var(--rust); font-weight: 700; }
+
+.landing { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 1rem; color: var(--card); background: radial-gradient(circle at 50% 35%, var(--rust), var(--espresso) 75%); }
+.hero h1 { font-size: clamp(3rem, 13vw, 7rem); color: var(--gold); }
+.hero p { font-size: 1.25rem; margin: 0 0 2rem; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 2rem; background: var(--rust); color: var(--card); font: 700 1rem sans-serif; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.button:hover { background: var(--espresso); }
+.landing .button { background: var(--gold); color: var(--espresso); padding: 0 2.5rem; }
+.landing .button:hover { background: var(--card); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+main:not(.hero) { width: min(62rem, 100% - 2rem); margin: 2rem auto; text-align: center; }
+main.narrow:not(.hero) { width: min(40rem, 100% - 2rem); }
+
+.card { background: var(--card); padding: 1.25rem; border: 2px solid transparent; border-radius: 1rem; box-shadow: 0 4px 14px #32201a1f; }
+.brand { padding: 1.25rem 1rem 0; text-align: center; }
+.brand h1 { font-size: clamp(2.4rem, 10vw, 4rem); color: var(--rust); margin: 0; }
+.brand a { display: inline-block; padding: 0.4rem; }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--card); box-shadow: 0 2px 8px #0002; }
+.bar p { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; align-items: center; }
+.card.selected { border-color: var(--gold); }
+.card svg { width: 4rem; height: 4rem; fill: none; stroke: var(--rust); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.card p { margin: 0 0 0.75rem; }
+.price { margin-top: auto !important; font-weight: 700; color: var(--rust); }
+.add { min-width: 8rem; }
+.controls { display: flex; align-items: center; gap: 0.5rem; }
+.controls button { min-width: 2.75rem; }
+.controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+.quantity { min-width: 2rem; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.5rem 0.2rem; text-align: right; border-bottom: 1px dashed var(--gold); }
+th:first-child, td:first-child { text-align: left; }
+tfoot th, tfoot td { border: 0; font-weight: 400; }
+tfoot tr:last-child > * { font-size: 1.2rem; font-weight: 700; color: var(--rust); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .brand h1, tfoot tr:last-child > * { color: #000; }
+  main.narrow:not(.hero) { width: 100%; margin: 0; }
+  .card { box-shadow: none; border: 0; padding: 0; }
+}
+</style>
+</head>
+<body>
+<section id="landing" class="view landing">
+  <div class="hero">
+    <h1>Velvet Roast</h1>
+    <p>Freshly roasted warmth, one cozy sip at a time.</p>
+    <a class="button" href="#menu">Click Here</a>
+  </div>
+</section>
+
+<section id="menu" class="view" hidden>
+  <aside class="bar" aria-label="Order summary">
+    <p role="status"><span id="count"></span> · Total <strong id="subtotal"></strong></p>
+    <a class="button" href="#billing">Go to Billing</a>
+  </aside>
+  <header class="brand"><h1>Velvet Roast</h1><a href="#landing">← Home</a></header>
+  <main>
+    <h2>Our Menu</h2>
+    <ul id="items" class="grid"></ul>
+  </main>
+</section>
+
+<section id="billing" class="view" hidden>
+  <header class="brand"><h1>Velvet Roast</h1></header>
+  <main class="narrow">
+    <div class="card">
+      <h2>Your Bill</h2>
+      <p id="empty">Your cart is empty. Pick something from the menu.</p>
+      <table id="receipt">
+        <thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Qty</th><th scope="col">Amount</th></tr></thead>
+        <tbody id="lines"></tbody>
+        <tfoot><tr><th scope="row" colspan="3">Total Amount</th><td id="total"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="no-print"><a class="button" href="#menu">Back to Menu</a> <button type="button" class="button" id="print">Print Bill</button></p>
+    <p id="hint" class="no-print" role="status"></p>
+  </main>
+</section>
+<noscript><p>Please turn on JavaScript to order.</p></noscript>
+<script>
+const ITEMS = [
+  { id: "espresso", name: "Espresso", note: "Short, bold and syrupy.", price: 90,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 22h20v7a10 10 0 0 1-20 0zM33 24h3a4 4 0 0 1 0 8h-4M9 43h28M19 8v7M27 8v7"/></svg>' },
+  { id: "cappuccino", name: "Cappuccino", note: "Espresso under a deep cap of foam.", price: 140,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22h28v5a14 12 0 0 1-28 0zM36 24h2a5 5 0 0 1 0 10h-5M8 22c2-8 8-4 10-8 4-5 9 2 12 1 5-1 6 4 6 7"/></svg>' },
+  { id: "caramel", name: "Caramel Latte", note: "Milky, sweet, with a caramel drizzle.", price: 170,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 10h22l-4 32H17zM14 18l5 4 5-4 5 4 5-4M15 28h18"/></svg>' },
+  { id: "coldbrew", name: "Cold Brew", note: "Steeped slowly, served over ice.", price: 170,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14h24l-3 28H15zM28 14l5-10M18 22h8v8h-8zM24 31h7v7h-7z"/></svg>' },
+  { id: "croissant", name: "Croissant", note: "Flaky, buttery layers.", price: 120,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 33c3-14 11-20 19-20s16 6 19 20l-9-3c-3-5-6-6-10-6s-7 1-10 6zM17 15l-3 15M31 15l3 15"/></svg>' },
+  { id: "muffin", name: "Blueberry Muffin", note: "Soft crumb, bursting with berries.", price: 130,
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 24c-3-9 6-15 14-15s17 6 14 15zM13 24l4 18h14l4-18M22 24l1 18M18 17h1M29 15h1M25 20h1"/></svg>' }
+];
+const KEY = "velvetRoastAppCart";
+const MAX = 20;
+const $ = (selector) => document.querySelector(selector);
+const money = (value) => `₹${value.toLocaleString("en-IN")}`;
+const list = $("#items");
+
+function loadCart() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch {
+    saved = {};
+  }
+  return Object.fromEntries(ITEMS.map(({ id }) => {
+    const qty = saved[id];
+    return [id, Number.isInteger(qty) && qty > 0 && qty <= MAX ? qty : 0];
+  }));
+}
+
+const cart = loadCart();
+
+list.innerHTML = ITEMS.map(({ id, name, note, price, icon }) => `
+  <li class="card" data-id="${id}">
+    ${icon}
+    <h3>${name}</h3>
+    <p>${note}</p>
+    <p class="price">${money(price)}</p>
+    <button type="button" class="button add" data-change="1" aria-label="Add ${name}">Add</button>
+    <div class="controls">
+      <button type="button" class="button minus" data-change="-1" aria-label="Remove one ${name}">−</button>
+      <span class="quantity" aria-live="polite"></span>
+      <button type="button" class="button plus" data-change="1" aria-label="Add one more ${name}">+</button>
+    </div>
+  </li>`).join("");
+
+function render() {
+  for (const card of list.children) {
+    const qty = cart[card.dataset.id];
+    card.classList.toggle("selected", qty > 0);
+    card.querySelector(".add").hidden = qty > 0;
+    card.querySelector(".controls").hidden = qty === 0;
+    card.querySelector(".quantity").textContent = qty;
+    card.querySelector(".plus").disabled = qty === MAX;
+  }
+
+  const lines = ITEMS.filter(({ id }) => cart[id] > 0);
+  const count = lines.reduce((sum, { id }) => sum + cart[id], 0);
+  const total = lines.reduce((sum, { id, price }) => sum + cart[id] * price, 0);
+
+  $("#count").textContent = `${count} ${count === 1 ? "item" : "items"}`;
+  $("#subtotal").textContent = money(total);
+  $("#total").textContent = money(total);
+  $("#lines").innerHTML = lines.map(({ id, name, price }) =>
+    `<tr><td>${name}</td><td>${money(price)}</td><td>${cart[id]}</td><td>${money(cart[id] * price)}</td></tr>`).join("");
+  $("#empty").hidden = count > 0;
+  $("#receipt").hidden = count === 0;
+  $("#print").hidden = count === 0 || Boolean(window.claude?.use);
+  $("#hint").textContent = window.claude?.use && count > 0 ? "To print from this preview, use Export → PDF." : "";
+}
+
+function showView() {
+  const requested = location.hash.slice(1);
+  const name = ["menu", "billing"].includes(requested) ? requested : "landing";
+  for (const view of document.querySelectorAll(".view")) {
+    view.hidden = view.id !== name;
+  }
+  window.scrollTo(0, 0);
+}
+
+list.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-change]");
+  if (!button) return;
+  const card = button.closest(".card");
+  const { id } = card.dataset;
+  const previous = cart[id];
+  cart[id] = Math.min(MAX, Math.max(0, previous + Number(button.dataset.change)));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cart));
+  } catch {
+    console.warn("The cart could not be saved in this browser.");
+  }
+  render();
+  if (previous === 0) card.querySelector(".plus").focus();
+  if (cart[id] === 0) card.querySelector(".add").focus();
+});
+
+$("#print").addEventListener("click", () => window.print());
+window.addEventListener("hashchange", showView);
+render();
+showView();
+</script>
+</body>
+</html>
