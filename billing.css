@@ -1,0 +1,12 @@
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.5rem 0.2rem; text-align: right; border-bottom: 1px dashed var(--gold); }
+th:first-child, td:first-child { text-align: left; }
+tfoot th, tfoot td { border: 0; font-weight: 400; }
+tfoot tr:last-child > * { font-size: 1.2rem; font-weight: 700; color: var(--rust); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .brand h1, tfoot tr:last-child > * { color: #000; }
+  main.narrow:not(.hero) { width: 100%; margin: 0; }
+  .card { box-shadow: none; border: 0; padding: 0; }
+}

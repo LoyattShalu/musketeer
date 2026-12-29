@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menu | Velvet Roast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body class="inner">
+  <aside class="bar" aria-label="Order summary">
+    <p role="status"><span id="count">0 items</span> · Subtotal <strong id="subtotal">₹0</strong></p>
+    <a class="button" id="checkout" href="billing.html">Go to Billing</a>
+  </aside>
+  <header class="brand">
+    <h1>Velvet Roast</h1>
+    <a href="index.html">← Back to Home</a>
+  </header>
+  <main>
+    <h2>Our Menu</h2>
+    <ul id="menu" class="grid"></ul>
+    <noscript><p>Please turn on JavaScript to order.</p></noscript>
+  </main>
+  <script src="menu.js" defer></script>
+</body>
+</html>
